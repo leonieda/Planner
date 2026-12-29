@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#25232e"><meta name="apple-mobile-web-app-title" content="Planner 2027"><style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Three-layer calendar 2027</title>
+<meta name="claude:search" content="A personal 2027 planner layering a date calendar, moon cycles and a menstrual cycle forecast. Log periods, keep tarot intentions per moon, add appointments and pagan dates, plan five days with drag-and-drop blocks, and view a year wheel.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Karla:wght@400;500;700&display=swap">
+<style>
+/* layout: header + tabs; calendar grid with notes column; five day columns; year wheel */
+:root{color-scheme:light;--bg:#fbfbfd;--card:#fff;--ink:#25232e;--mute:#6d6a7a;--line:#e1dfe8;
+--sun:#fdf3bd;--sun2:#f6e27a;--moon:#dcdce2;--moon2:#b9b9c4;
+--men:#b9d6f5;--fol:#c6e8bf;--ovu:#f9c6da;--lut:#d9c7f2;
+--disp:'Fraunces',Georgia,serif;--body:'Karla',system-ui,sans-serif}
+body{background:var(--page,var(--bg));color:var(--fg,var(--ink));font:15px/1.45 var(--body);min-height:100vh}
+:root[data-bg=black]{--page:#000;--fg:#f4f2f8;color-scheme:light}
+:root[data-bg=bordeaux]{--page:#3b0a18;--fg:#f8eef0}
+:root[data-bg=blue]{--page:#0c1a3a;--fg:#eef1fa}
+:root[data-bg=green]{--page:#0d2a1e;--fg:#eef6f0}
+html .box,html button,html input,html select,html textarea,html .note,html .colhead{color:var(--ink)}
+html button:not(.swatch)[aria-pressed=true]{color:#fff}
+html .pal button[aria-pressed=true]{color:var(--ink)}
+html .dow,html .legend,html .five>p.mute,html .wheelwrap>div>p.mute,html .wrap>.row .mute,html .wrap>.row label{color:var(--fg,var(--mute))}
+:root[data-bg] :is(.top,.bar,.pal) button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 1px #fff}
+.swatch{width:26px;height:26px;padding:0;border-radius:50%;border:2px solid #8886}
+.swatch[aria-pressed=true]{outline:2px solid var(--fg,var(--ink));outline-offset:2px}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px;max-width:1320px;margin:auto}
+h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.15;text-wrap:balance}h1{font-size:28px}h2{font-size:22px}h3{font-size:17px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:not(.swatch)[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+:focus-visible{outline:2px solid #5b46b8;outline-offset:2px}
+input,select,textarea{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;width:100%;box-sizing:border-box}
+textarea{min-height:70px;resize:vertical}
+label{display:block;font-size:13px;color:var(--mute);min-width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.note{background:var(--sun);border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.mute{color:var(--mute);font-size:13px}
+.year{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+@media(max-width:900px){.year{grid-template-columns:1fr}}
+.bar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{font-size:12px;color:var(--mute);text-align:center}
+.day{display:flex;flex-direction:column;gap:3px;min-height:104px;padding:5px;text-align:left;overflow:hidden;border-radius:8px;border:1px solid transparent}
+.day.sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.day.today .num{text-decoration:underline;text-underline-offset:3px}
+.head{display:flex;justify-content:space-between;align-items:center;width:100%;gap:2px}
+.num{font-family:var(--disp);font-size:17px;border-radius:5px;padding:0 4px}
+.m-sun .day{background:var(--sun)}
+.m-moon .day{background:var(--moon)}.m-moon .num{background:var(--sun)}
+.m-cyc .day{background:#f1f0f4}.m-cyc .num{background:var(--sun)}
+.moonbig{align-self:center}
+.strip{margin-top:auto;width:100%;font-size:11px;border-radius:4px;padding:1px 4px;white-space:nowrap;overflow:hidden;box-sizing:border-box}
+.m-sun .strip{border:1px solid #00000014}
+.men{background:var(--men)}.fol{background:var(--fol)}.ovu{background:var(--ovu)}.lut{background:var(--lut)}
+.m-cyc .day.men{background:var(--men)}.m-cyc .day.fol{background:var(--fol)}.m-cyc .day.ovu{background:var(--ovu)}.m-cyc .day.lut{background:var(--lut)}
+.pred{background-image:repeating-linear-gradient(135deg,#ffffff8c 0 4px,transparent 4px 9px)}
+.tag{font-size:11px;line-height:1.3;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag.pagan{font-weight:700}.tag.pagan::before{content:"✶ "}
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.box.moonbox{background:#eeeef2}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.item{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:6px}
+.item span{min-width:0;overflow-wrap:anywhere}
+.x{padding:1px 8px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px;border:1px solid #00000055}
+.journal{max-width:760px}
+.journal textarea{min-height:340px;line-height:1.6}
+.jlist{text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tarot{max-height:260px;align-self:center;border-radius:8px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px}
+.pal{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pal button{border-color:#00000022;cursor:grab}
+.pal button[aria-pressed=true]{outline:3px solid var(--ink);color:var(--ink)}
+.five{overflow-x:auto}
+.cols{display:grid;grid-template-columns:52px repeat(5,minmax(150px,1fr));gap:6px;min-width:830px}
+.colhead{border-radius:10px;border:1px solid var(--line);overflow:hidden;background:var(--card);font-size:13px}
+.colhead div{padding:4px 8px;min-width:0}
+.track{position:relative;background:var(--card);border:1px solid var(--line);border-radius:10px;height:792px}
+.slot{position:absolute;left:0;right:0;height:22px;border-top:1px solid #0000000a;box-sizing:border-box}
+.slot.over{background:var(--sun2)}
+.blk{position:absolute;border-radius:6px;padding:2px 6px;font-size:12px;line-height:1.25;overflow:hidden;box-sizing:border-box;border:1px solid #00000026;text-align:left;cursor:grab}
+.blk.sel{outline:2px solid var(--ink)}
+.blk.ev{background:#fff;border:2px solid var(--ink);cursor:pointer}
+.times{position:relative;height:792px;font-size:12px;color:var(--mute)}
+.times span{position:absolute;right:4px}
+.wheelwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+@media(max-width:900px){.wheelwrap{grid-template-columns:1fr}}
+.wheelwrap svg{width:100%;height:auto;max-height:86vh}
+.wheelwrap path[data-d]{cursor:pointer}
+@media(max-width:600px){
+ .wrap{padding-inline:max(16px,env(safe-area-inset-left,0px));padding-block:calc(12px + env(safe-area-inset-top,0px)) calc(32px + env(safe-area-inset-bottom,0px))}
+ h1{font-size:23px}h2{font-size:18px}
+ input,select,textarea{font-size:16px}
+ .grid{gap:2px}
+ .day{min-height:58px;padding:2px;align-items:center;gap:2px}
+ .head{flex-direction:column;gap:1px}.num{font-size:14px;padding:0 2px}
+ .m-moon .num,.m-cyc .num{font-size:11px}
+ .moonbig svg{width:22px;height:22px}
+ .day .tag{display:none}
+ .day:has(.tag) .head::after{content:"•";line-height:.5;font-size:16px}
+ .strip{font-size:0;height:6px;padding:0}
+}
+</style>
+</head><body>
+<div class="wrap">
+ <div class="top">
+  <h1 id="h1">2027, in three layers</h1>
+  <nav class="row" id="tabs"></nav>
+ </div>
+ <div class="row" style="margin-bottom:12px"><span class="mute" id="x-saved"></span><button id="backup"></button><label class="row"><span id="x-restore"></span> <input type="file" id="restore" accept=".json" style="width:auto"></label></div>
+ <div id="status" class="note">Opening your calendar…</div>
+ <main id="main"></main>
+</div>
+
+<script>
+const MOON={new:["2026-12-09T01:51","2027-01-07T21:24","2027-02-06T16:56","2027-03-08T10:29","2027-04-07T01:51","2027-05-06T12:58","2027-06-04T21:40","2027-07-04T05:01","2027-08-02T12:05","2027-08-31T19:41","2027-09-30T04:35","2027-10-29T15:36","2027-11-28T04:24","2027-12-27T21:12","2028-01-26T16:12"],
+first:["2026-12-17T06:42","2027-01-15T21:34","2027-02-14T08:58","2027-03-15T17:25","2027-04-14T00:56","2027-05-13T06:43","2027-06-11T12:56","2027-07-10T20:38","2027-08-09T06:54","2027-09-07T20:31","2027-10-07T13:47","2027-11-06T08:59","2027-12-06T06:22","2028-01-05T02:40"],
+full:["2026-12-24T02:28","2027-01-22T13:17","2027-02-21T00:23","2027-03-22T11:43","2027-04-21T00:27","2027-05-20T12:58","2027-06-19T02:44","2027-07-18T17:44","2027-08-17T09:28","2027-09-16T01:03","2027-10-15T15:46","2027-11-14T04:25","2027-12-13T17:08","2028-01-12T05:02"],
+last:["2026-12-01T07:08","2026-12-30T19:59","2027-01-29T11:55","2027-02-28T06:16","2027-03-30T02:53","2027-04-28T22:17","2027-05-28T15:57","2027-06-27T06:54","2027-07-26T18:54","2027-08-25T04:27","2027-09-23T12:20","2027-10-22T19:29","2027-11-21T01:48","2027-12-20T10:10","2028-01-18T20:25"]};
+const BGS=[["light","#fbfbfd","Light","Hell"],["black","#000","Black","Schwarz"],["bordeaux","#3b0a18","Bordeaux","Bordeaux"],["blue","#0c1a3a","Dark blue","Dunkelblau"],["green","#0d2a1e","Dark green","Dunkelgrün"]];
+let BG="light";try{BG=localStorage.getItem("bg")||"light"}catch(e){}
+const paint=()=>{if(BG==="light")delete document.documentElement.dataset.bg;else document.documentElement.dataset.bg=BG};paint();
+let NOTES=true;try{NOTES=localStorage.getItem("notes")!=="off"}catch(e){}
+let LANG="en";try{if(localStorage.getItem("lang")==="de")LANG="de"}catch(e){}
+const L=(en,de)=>LANG==="de"?de:en;
+const DAY=864e5, num=s=>Date.parse(s+"T00:00:00Z")/DAY, iso=n=>new Date(n*DAY).toISOString().slice(0,10);
+const fmt=(n,o)=>new Date(n*DAY).toLocaleDateString(L("en-GB","de-DE"),{timeZone:"UTC",...o});
+const short=n=>fmt(n,{day:"numeric",month:"short"});
+const today=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+const MIN=num("2026-12-09"),MAX=num("2028-01-25");
+
+/* moon */
+const QS=["new","first","full","last"];
+const EV=QS.flatMap((k,i)=>MOON[k].map(s=>({q:i,k,d:num(s.slice(0,10)),t:num(s.slice(0,10))+(+s.slice(11,13)+ +s.slice(14)/60)/24,time:s.slice(11)}))).sort((a,b)=>a.t-b.t);
+const NEWS=MOON.new.map(s=>num(s.slice(0,10)));
+const QNAME_L={en:{new:"New moon",first:"First quarter",full:"Full moon",last:"Last quarter"},de:{new:"Neumond",first:"Erstes Viertel",full:"Vollmond",last:"Letztes Viertel"}};let QNAME=QNAME_L[LANG];
+function moonAt(d){
+ const ex=EV.find(e=>e.d===d); let a,name;
+ if(ex){a=ex.q/4;name=QNAME[ex.k]}else{
+  const t=d+.5,i=EV.findIndex(e=>e.t>t),p=EV[i-1],n=EV[i];
+  if(!p||!n)return{a:0,name:""};
+  a=(p.q+(t-p.t)/(n.t-p.t))/4;
+  name=L(["Waxing crescent","Waxing gibbous","Waning gibbous","Waning crescent"],["Zunehmende Sichel","Zunehmender Mond","Abnehmender Mond","Abnehmende Sichel"])[p.q];
+ }
+ return{a,name,ex};
+}
+function moonSvg(d,s){
+ const {a,name}=moonAt(d),r=9,c=Math.cos(2*Math.PI*a),wax=a<.5,rx=Math.abs(c)*r;
+ const path=`M10 1A9 9 0 0 ${wax?1:0} 10 19A${rx.toFixed(2)} 9 0 0 ${(wax?c>0:c<0)?0:1} 10 1Z`;
+ return `<svg width="${s}" height="${s}" viewBox="0 0 20 20" role="img" aria-label="${name}"><circle cx="10" cy="10" r="9" fill="#4b4a5a"/><path d="${path}" fill="#fffdf2"/><circle cx="10" cy="10" r="9" fill="none" stroke="#4b4a5a" stroke-width=".8"/></svg>`;
+}
+const moonCycle=d=>{let i=0;while(i<NEWS.length-2&&NEWS[i+1]<=d)i++;return{i,a:NEWS[i],b:NEWS[i+1]-1}};
+
+/* store */
+let docs=new Map(),db=null,col=null,jcol=null,assets=null,ready=false;
+const pending=new Map(),chains=new Map();
+const get=id=>docs.get(id)||{};
+function save(id,data){
+ if(data)docs.set(id,data);else docs.delete(id);
+ if(!col){try{localStorage.setItem("tm",JSON.stringify([...docs]));say("")}catch(e){say(L("This browser could not save that. Download a backup now, and use smaller or fewer pictures.","Der Browser konnte das nicht speichern. Lade jetzt eine Sicherung herunter und nutze kleinere oder weniger Bilder."))}return}
+ pending.set(id,(pending.get(id)||0)+1);
+ const job=(chains.get(id)||Promise.resolve()).then(()=>{const ref=(id.startsWith("j_")?jcol:col).doc(id);return data?ref.set(data):ref.delete()})
+  .then(()=>{},e=>say(L("That change did not save. Check your connection and edit it again.","Die Änderung wurde nicht gespeichert. Prüfe deine Verbindung und bearbeite sie noch einmal.")))
+  .then(()=>pending.set(id,pending.get(id)-1));
+ chains.set(id,job);
+}
+function say(t){const s=$("#status");s.textContent=t||"";s.hidden=!t}
+const custom=()=>get("types").list||[];
+const allTypes=()=>({...TYPES,...Object.fromEntries(custom().map(t=>[t.id,t.name]))});
+const dot=id=>{const t=custom().find(x=>x.id===id);return t?`<i class="dot" style="background:${esc(t.color)}"></i>`:""};
+const events=()=>[...docs].filter(([k])=>k.startsWith("ev_")).map(([id,v])=>({id,...v})).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* cycle model */
+const settings=()=>({len:28,bleed:5,lut:14,...get("settings")});
+const marks=()=>get("marks").list||[];
+const PH_L={en:{men:"Menstrual",fol:"Follicular",ovu:"Ovulation",lut:"Luteal"},de:{men:"Menstruation",fol:"Follikelphase",ovu:"Eisprung",lut:"Lutealphase"}};let PH=PH_L[LANG];
+let M={cycles:[]};
+function model(){
+ const s=settings(),m=marks().map(x=>({...x,n:num(x.d)})).sort((a,b)=>a.n-b.n);
+ const starts=[...new Set(m.filter(x=>x.t==="start").map(x=>x.n))];
+ const find=(t,a,b)=>m.filter(x=>x.t===t&&x.n>=a&&x.n<b).pop()?.n;
+ const gaps=starts.slice(1).map((v,i)=>v-starts[i]).filter(g=>g>=15&&g<=60).slice(-6);
+ const avg=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length);
+ const L=gaps.length?avg(gaps):s.len;
+ const luts=[];
+ starts.slice(0,-1).forEach((a,i)=>{const b=starts[i+1],l=find("lut",a,b),o=find("ov",a,b),ls=l??(o!=null?o+3:null);if(ls!=null&&b-ls>=7&&b-ls<=20)luts.push(b-ls)});
+ const Lu=luts.length?avg(luts.slice(-6)):s.lut;
+ const cycles=[];let late=0,stale=false;
+ const make=(a,next,o,l,end,fc)=>{
+  const ls=l??(o!=null?o+3:next-Lu),os=o??ls-3,be=end!=null?end+1:a+s.bleed;
+  return{a,next,os,ls,be,fc};
+ };
+ starts.forEach((a,i)=>{
+  const nx=starts[i+1],lim=nx??a+60,o=find("ov",a,lim),l=find("lut",a,lim),end=find("end",a,Math.min(lim,a+15));
+  let next=nx??(l!=null?l+Lu:o!=null?o+3+Lu:a+L),due=next;
+  const c=make(a,next,o,l,end,false);
+  if(nx==null){
+   const t=today();
+   if(due<=t){ if(t-due<14){late=t-due+1;c.next=t+1}else stale=true }
+  }
+  cycles.push(c);
+ });
+ if(cycles.length){let a=cycles.at(-1).next;while(a<=MAX+10){cycles.push(make(a,a+L,null,null,null,true));a+=L}}
+ M={cycles,L,Lu,n:gaps.length,late,stale,starts};
+}
+function phase(d){
+ const c=M.cycles.findLast(c=>c.a<=d);
+ if(!c||d>=c.next)return null;
+ const k=d<c.be?"men":d<c.os?"fol":d<c.ls?"ovu":"lut";
+ return{k,day:d-c.a+1,c,pred:c.fc||d>today()};
+}
+
+/* view state */
+let tab="year",mode="sun",sel=today()>=num("2027-01-01")&&today()<=num("2027-12-31")?today():num("2027-01-01"),editing=null,armed=null,selBlk=null,photoMsg="";
+const TABS_L={en:[["year","Calendar"],["five","Next 5 days"],["wheel","Wheel concept"],["journal","Journal"]],de:[["year","Kalender"],["five","Nächste 5 Tage"],["wheel","Jahresrad"],["journal","Tagebuch"]]};let TABS=TABS_L[LANG];
+const TYPES_L={en:{appointment:"Appointment",meeting:"Meeting",date:"Date",pagan:"Pagan date",other:"Other"},de:{appointment:"Termin",meeting:"Meeting",date:"Date",pagan:"Heidnischer Feiertag",other:"Sonstiges"}};let TYPES=TYPES_L[LANG];
+
+function range(){
+ const d=new Date(sel*DAY),y=d.getUTCFullYear(),mo=d.getUTCMonth();
+ const month={a:Date.UTC(y,mo,1)/DAY,b:Date.UTC(y,mo+1,0)/DAY,title:fmt(sel,{month:"long",year:"numeric"})};
+ if(mode==="moon"){const c=moonCycle(sel);return{a:c.a,b:c.b,title:(c.i?L(`Moon ${c.i} of 13`,`Mond ${c.i} von 13`):L("Carried-over moon","Übertragener Mond"))+` · ${short(c.a)} – ${short(c.b)}`}}
+ if(mode==="cyc"){const p=phase(sel);if(p)return{a:p.c.a,b:p.c.next-1,title:`${L("Cycle","Zyklus")} · ${short(p.c.a)} – ${short(p.c.next-1)}${p.c.fc?L(" (forecast)"," (Prognose)"):""}`};month.title+=L(" · no cycle logged here"," · kein Zyklus eingetragen")}
+ return month;
+}
+const dayEvents=d=>events().filter(e=>e.date===iso(d));
+
+function cell(d){
+ const p=phase(d),mn=moonAt(d),ev=dayEvents(d),ex=mn.ex;
+ const strip=p?`<span class="strip ${p.k}${p.pred?" pred":""}">${PH[p.k]} · ${L("d","T")}${p.day}</span>`:"";
+ const big=mode==="moon";
+ return `<button class="day${d===sel?" sel":""}${d===today()?" today":""}${mode==="cyc"&&p?" "+p.k+(p.pred?" pred":""):""}" data-day="${d}" aria-label="${fmt(d,{dateStyle:"full"})}">
+ <span class="head"><span class="num">${new Date(d*DAY).getUTCDate()}${mode!=="sun"?" "+fmt(d,{month:"short"}):""}</span>${big?"":moonSvg(d,mode==="sun"?15:18)}</span>
+ ${big?`<span class="moonbig">${moonSvg(d,34)}</span>`:""}
+ ${ex?`<span class="tag">${QNAME[ex.k]} ${ex.time}</span>`:""}
+ ${ev.slice(0,3).map(e=>`<span class="tag${e.type==="pagan"?" pagan":""}">${dot(e.type)}${esc(e.time)} ${esc(e.title)}</span>`).join("")}
+ ${ev.length>3?`<span class="tag">+${ev.length-3} ${L("more","weitere")}</span>`:""}
+ ${mode==="cyc"?(p?`<span class="strip" style="background:#ffffffa8">${PH[p.k]} · ${L("d","T")}${p.day}</span>`:""):strip}</button>`;
+}
+function calendar(){
+ const r=range(),pad=(new Date(r.a*DAY).getUTCDay()+6)%7;
+ let h=`<div class="bar"><div class="row"><button data-nav="-1" aria-label="${L("Previous","Zurück")}">←</button><button data-nav="1" aria-label="${L("Next","Weiter")}">→</button><h2>${r.title}</h2></div>
+ <div class="row" role="group" aria-label="Front layer">${[["sun",L("Calendar","Kalender")],["moon",L("Moon","Mond")],["cyc",L("My cycle","Mein Zyklus")]].map(([k,n])=>`<button data-mode="${k}" aria-pressed="${mode===k}">${n}</button>`).join("")}<label class="row mute" style="flex-wrap:nowrap;gap:5px;color:var(--fg,var(--mute))"><input type="checkbox" id="notes-on" style="width:auto"${NOTES?" checked":""}> ${L("Moon note","Mondnotiz")}</label></div></div>
+ <div class="grid m-${mode}">${L(["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],["Mo","Di","Mi","Do","Fr","Sa","So"]).map(x=>`<div class="dow">${x}</div>`).join("")}${"<span></span>".repeat(pad)}`;
+ for(let d=r.a;d<=r.b;d++)h+=cell(d);
+ return h+`</div><p class="row mute legend">${Object.entries(PH).map(([k,n])=>`<span><i class="${k}"></i>${n}</span>`).join("")}<span><i class="pred" style="background-color:#aaa"></i>${L("Striped = forecast","Gestreift = Prognose")}</span></p>`;
+}
+
+function dayBox(){
+ const e=editing?get(editing):{},p=phase(sel),mn=moonAt(sel);
+ return `<section class="box"><h3>${fmt(sel,{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</h3>
+ <div class="mute">${mn.name}${p?` · ${PH[p.k]}, ${L("cycle day","Zyklustag")} ${p.day}`:""}</div>
+ ${dayEvents(sel).map(v=>`<div class="item"><span>${dot(v.type)}<b>${esc(v.time)}</b> ${esc(v.title)} <span class="mute">${esc(allTypes()[v.type]||"")}${v.info?" · "+esc(v.info):""}</span></span><span class="row"><button class="x" data-edit="${esc(v.id)}">${L("Edit","Bearbeiten")}</button><button class="x" data-del="${esc(v.id)}" aria-label="${L("Delete","Löschen")}">×</button></span></div>`).join("")}
+ <form id="evform" class="box" style="padding:0;border:0">
+  <label>${editing?L("Edit entry","Eintrag bearbeiten"):L("New entry","Neuer Eintrag")}<input id="f-title" required maxlength="120" value="${esc(e.title)}" placeholder="${L("e.g. Dentist, Imbolc","z. B. Zahnarzt, Imbolc")}"></label>
+  <div class="two"><label>${L("Type","Art")}<select id="f-type">${Object.entries(allTypes()).map(([k,n])=>`<option value="${esc(k)}"${e.type===k?" selected":""}>${esc(n)}</option>`).join("")}</select></label><label>${L("Time (optional)","Uhrzeit (optional)")}<input id="f-time" type="time" value="${esc(e.time)}"></label></div>
+  <label>${L("Date","Datum")}<input id="f-date" type="date" required value="${esc(e.date||iso(sel))}"></label>
+  <label>${L("Note","Notiz")}<input id="f-info" maxlength="300" value="${esc(e.info)}"></label>
+  <button>${editing?L("Save changes","Speichern"):L("Add entry","Hinzufügen")}</button></form>
+ <details id="types"><summary>${L("Your own types","Eigene Arten")}</summary>
+  <div class="box" style="border:0;padding:8px 0 0">
+  <div class="two"><label>${L("Name","Name")}<input id="t-name" maxlength="30" placeholder="${L("e.g. Birthday","z. B. Geburtstag")}"></label><label>${L("Colour","Farbe")}<input id="t-color" type="color" value="#e8835a" style="height:36px;padding:2px"></label></div>
+  <button data-addtype>${L("Add type","Art hinzufügen")}</button>
+  ${custom().map(t=>`<div class="item"><span>${dot(t.id)}${esc(t.name)}</span><button class="x" data-rmtype="${esc(t.id)}" aria-label="${L("Delete type","Art löschen")}">×</button></div>`).join("")}
+  </div></details></section>`;
+}
+function moonBox(){
+ const c=moonCycle(sel),id="moon_"+iso(c.a),m=get(id),full=EV.find(e=>e.k==="full"&&e.d>=c.a&&e.d<=c.b);
+ return `<section class="box moonbox" data-moon="${id}"><h3>${c.i?L(`Moon ${c.i} of 13`,`Mond ${c.i} von 13`):L("Moon carried over from 2026","Mond aus 2026")}</h3>
+ <div class="mute">${L("New","Neu")} ${short(c.a)} · ${L("full","voll")} ${full?short(full.d):""} · ${L("ends","endet")} ${short(c.b)}</div>
+ <label>${L("Tarot card","Tarotkarte")}<input id="m-card" data-k="card" value="${esc(m.card)}"></label>
+ ${m.photo?`<img class="tarot" src="${esc(m.photo)}" alt="${L("Tarot card for this moon","Tarotkarte für diesen Mond")}">`:""}
+ ${assets?`<label>${m.photo?L("Replace picture","Bild ersetzen"):L("Picture of the card","Bild der Karte")}<input type="file" id="m-photo" accept="image/*"></label>`:`<div class="mute">${L("Picture upload is not available in this view.","Bild-Upload ist in dieser Ansicht nicht verfügbar.")}</div>`}
+ ${photoMsg?`<div class="mute">${esc(photoMsg)}</div>`:""}
+ <label>${L("Intention","Intention")}<textarea id="m-int" data-k="intention">${esc(m.intention)}</textarea></label>
+ <label>${L("End-of-moon reflection","Reflexion am Ende des Mondes")}<textarea id="m-ref" data-k="reflection">${esc(m.reflection)}</textarea></label></section>`;
+}
+function cycleBox(){
+ const s=settings();
+ return `<section class="box"><h3>${L("My cycle","Mein Zyklus")}</h3>
+ <label>${L("Date to log (type any date, or click a day)","Datum zum Eintragen (eintippen oder Tag anklicken)")}<input type="date" id="c-date" value="${iso(sel)}"></label>
+ <div class="two"><button data-mark="start" class="men">${L("Period started","Periode begonnen")}</button><button data-mark="end" class="men">${L("Period ended","Periode beendet")}</button><button data-mark="ov" class="ovu">${L("Ovulation started","Eisprung begonnen")}</button><button data-mark="lut" class="lut">${L("Luteal started","Lutealphase begonnen")}</button></div>
+ <div class="mute">${M.starts?.length?L(`Forecast uses a ${M.L}-day cycle (${M.n?`average of ${M.n} logged`:"your typed average"}) and a ${M.Lu}-day luteal phase.`,`Die Prognose nutzt einen Zyklus von ${M.L} Tagen (${M.n?`Durchschnitt aus ${M.n}`:"dein eingegebener Wert"}) und eine Lutealphase von ${M.Lu} Tagen.`):L("Log a period start to see your phases.","Trage einen Periodenbeginn ein, um deine Phasen zu sehen.")}
+ ${M.late?L(` Your period is ${M.late} day(s) later than forecast.`,` Deine Periode ist ${M.late} Tag(e) später als erwartet.`):""}${M.stale?L(" Your last logged start is old, so log a newer one for a better forecast."," Dein letzter Eintrag ist alt. Trage einen neueren ein."):""}<br>${L("Estimates for planning, not for contraception.","Schätzungen zur Planung, nicht zur Verhütung.")}</div>
+ <details id="hist"><summary>${L("Averages and history","Durchschnitte und Verlauf")}</summary>
+  <div class="box" style="border:0;padding:8px 0 0">
+  <label>${L("Cycle length in days (used until two starts are logged)","Zykluslänge in Tagen (bis zwei Perioden eingetragen sind)")}<input type="number" id="s-len" data-s="len" min="15" max="60" value="${s.len}"></label>
+  <div class="two"><label>${L("Bleeding days","Blutungstage")}<input type="number" id="s-bleed" data-s="bleed" min="1" max="12" value="${s.bleed}"></label><label>${L("Luteal days","Lutealtage")}<input type="number" id="s-lut" data-s="lut" min="7" max="20" value="${s.lut}"></label></div>
+  ${marks().slice().sort((a,b)=>b.d.localeCompare(a.d)).map(x=>`<div class="item"><span>${short(num(x.d))} ${x.d.slice(0,4)} · ${{start:L("Period started","Periode begonnen"),end:L("Period ended","Periode beendet"),ov:L("Ovulation started","Eisprung begonnen"),lut:L("Luteal started","Lutealphase begonnen")}[x.t]}</span><button class="x" data-unmark="${x.t}|${x.d}" aria-label="${L("Delete","Löschen")}">×</button></div>`).join("")}
+  </div></details></section>`;
+}
+function addMark(t){
+ const typed=$("#c-date")?.value,sel=typed?num(typed):NaN;
+ if(!Number.isFinite(sel)){say(L("Enter the date first.","Gib zuerst das Datum ein."));return}
+ let l=marks().filter(x=>!(x.t===t&&x.d===iso(sel)));
+ if(t!=="start"){
+  const starts=l.filter(x=>x.t==="start").map(x=>num(x.d)).sort((a,b)=>a-b);
+  const a=starts.filter(v=>v<=sel).pop(),b=starts.find(v=>v>sel)??1e9;
+  if(a==null||sel-a>60){say(L("Log the period start that comes before this day first.","Trage zuerst den Periodenbeginn vor diesem Tag ein."));return}
+  l=l.filter(x=>!(x.t===t&&num(x.d)>=a&&num(x.d)<b));
+ }
+ say("");l.push({t,d:iso(sel)});save("marks",{list:l});render();
+}
+
+/* five days */
+const BL_DE=["Morgenroutine","Gute Nacht","Bewegung","Kreativer Dump","Admin","Zonen","Hammam","Arbeit"];
+const BL=[["Morning routine","#ffd8a8"],["Good night","#a5b4e8"],["Movement","#ff9f8f"],["Creative dump","#f2a8ee"],["Admin","#c9c3b5"],["Zones","#9fded8"],["Hammam","#e3c08d"],["Work","#a9c4d4"]];
+// block types: the eight starters until edited; deleted ones stay so placed blocks keep their name
+const btypes=()=>get("btypes").list||BL.map((b,i)=>({id:i,color:b[1]}));
+const bt=k=>btypes().find(t=>String(t.id)===String(k));
+const bn=k=>esc(bt(k)?.name??(BL[k]?L(BL[k][0],BL_DE[k]):""));
+const bc=k=>esc(bt(k)?.color??"#ddd");
+const editType=(id,change)=>save("btypes",{list:btypes().map(t=>String(t.id)===String(id)?{...t,...change}:t)});
+const hm=i=>String(6+Math.floor(i/2)).padStart(2,"0")+":"+(i%2?"30":"00");
+const blocks=d=>get("day_"+iso(d)).blocks||[];
+const saveBlocks=(d,l)=>save("day_"+iso(d),l.length?{blocks:l}:null);
+function five(){
+ const t=today();const live=btypes().filter(x=>!x.gone);
+ let h=`<div class="pal" aria-label="${L("Activity blocks","Aktivitätsblöcke")}">${live.map(x=>`<button draggable="true" data-pal="${esc(x.id)}" style="background:${esc(x.color)}" aria-pressed="${armed===String(x.id)}">${bn(x.id)}</button>`).join("")}</div>
+ <details id="btypes" class="box" style="display:block;margin-bottom:10px;max-width:520px"><summary>${L("Edit block types","Blockarten bearbeiten")}</summary>
+  <div class="box" style="border:0;padding:8px 0 0">
+  ${live.map(x=>`<div class="row" style="flex-wrap:nowrap"><input type="color" id="bc-${esc(x.id)}" data-bcolor="${esc(x.id)}" value="${esc(x.color)}" aria-label="${L("Colour","Farbe")}" style="width:44px;height:34px;padding:2px;flex:none"><input id="bn-${esc(x.id)}" data-bname="${esc(x.id)}" maxlength="30" value="${bn(x.id)}" aria-label="${L("Name","Name")}"><button data-bdel="${esc(x.id)}">${L("Delete","Löschen")}</button></div>`).join("")}
+  <div class="row" style="flex-wrap:nowrap;border-top:1px solid var(--line);padding-top:9px"><input type="color" id="b-color" value="#b8e07a" aria-label="${L("Colour","Farbe")}" style="width:44px;height:34px;padding:2px;flex:none"><input id="b-name" maxlength="30" placeholder="${L("New block, e.g. Reading","Neuer Block, z. B. Lesen")}"><button data-badd>${L("Add","Hinzufügen")}</button></div>
+  </div></details>
+ <p class="mute">${L("Drag a block onto a time, or click a block and then a time. Drag placed blocks to move them. Click one to change its length or remove it.","Ziehe einen Block auf eine Uhrzeit oder klicke erst den Block und dann die Zeit an. Platzierte Blöcke kannst du verschieben. Klicke einen an, um die Dauer zu ändern oder ihn zu entfernen.")}</p>`;
+ if(selBlk){const b=blocks(selBlk.d).find(x=>x.id===selBlk.id);if(b)h+=`<div class="note row"><b>${bn(b.k)}</b> ${short(selBlk.d)}, ${hm(b.s)}, ${b.n/2} h <button data-len="-1">${L("Shorter","Kürzer")}</button><button data-len="1">${L("Longer","Länger")}</button><button data-rm>${L("Remove","Entfernen")}</button><button data-done>${L("Done","Fertig")}</button></div>`}
+ h+=`<div class="five"><div class="cols"><span></span>`;
+ for(let d=t;d<t+5;d++){const p=phase(d),m=moonAt(d);
+  h+=`<div class="colhead"><div style="background:var(--sun)"><b>${fmt(d,{weekday:"short",day:"numeric",month:"short"})}</b></div><div class="row" style="background:var(--moon);flex-wrap:nowrap">${moonSvg(d,16)}<span>${m.name}</span></div><div class="${p?p.k+(p.pred?" pred":""):""}">${p?`${PH[p.k]} · ${L("day","Tag")} ${p.day}`:L("No cycle logged","Kein Zyklus")}</div>
+  ${dayEvents(d).filter(e=>!e.time||e.time<"06:00").map(e=>`<div class="tag${e.type==="pagan"?" pagan":""}">${dot(e.type)}${esc(e.time)} ${esc(e.title)}</div>`).join("")}</div>`}
+ h+=`<div class="times">${Array.from({length:18},(_,i)=>`<span style="top:${i*44}px">${hm(i*2)}</span>`).join("")}</div>`;
+ for(let d=t;d<t+5;d++){
+  const items=blocks(d).map(b=>({...b})).concat(dayEvents(d).filter(e=>e.time>="06:00").map(e=>({ev:e,s:Math.min(35,(+e.time.slice(0,2)-6)*2+(+e.time.slice(3)>=30?1:0)),n:2}))).sort((a,b)=>a.s-b.s);
+  let group=[],end=0;const flush=()=>{const lanes=[];group.forEach(x=>{let i=lanes.findIndex(e=>e<=x.s);if(i<0)i=lanes.length;lanes[i]=x.s+x.n;x.lane=i});group.forEach(x=>x.of=lanes.length);group=[]};
+  items.forEach(x=>{if(x.s>=end)flush();group.push(x);end=Math.max(end,x.s+x.n)});flush();
+  h+=`<div class="track" data-col="${d}">${Array.from({length:36},(_,i)=>`<div class="slot" style="top:${i*22}px" data-slot="${d}|${i}" title="${hm(i)}"></div>`).join("")}
+  ${items.map(x=>{const pos=`top:${x.s*22}px;height:${x.n*22-2}px;left:calc(${x.lane/x.of*100}% + 2px);width:calc(${100/x.of}% - 4px)`;
+   return x.ev?`<button class="blk ev" style="${pos}" data-ev="${esc(x.ev.id)}">${dot(x.ev.type)}<b>${esc(x.ev.time)}</b> ${esc(x.ev.title)}</button>`
+   :`<button class="blk${selBlk?.id===x.id?" sel":""}" draggable="true" style="${pos};background:${bc(x.k)}" data-blk="${d}|${esc(x.id)}">${bn(x.k)} <span>${hm(x.s)}</span></button>`}).join("")}</div>`}
+ return h+`</div></div>`;
+}
+function place(what,d,s){
+ if(what.startsWith("p:")){const k=bt(what.slice(2))?.id;if(k===undefined)return;saveBlocks(d,[...blocks(d),{id:uid(),k,s,n:Math.min(2,36-s)}])}
+ else{const [from,id]=what.slice(2).split("|"),b=blocks(+from).find(x=>x.id===id);if(!b)return;
+  const nb={...b,s,n:Math.min(b.n,36-s)};
+  if(+from===d)saveBlocks(d,blocks(d).map(x=>x.id===id?nb:x));
+  else{saveBlocks(+from,blocks(+from).filter(x=>x.id!==id));saveBlocks(d,[...blocks(d),nb])}}
+ selBlk=null;render();
+}
+
+/* wheel */
+const Y0=num("2027-01-01"),Y1=num("2028-01-01");
+const pt=(d,r)=>{const a=(d-Y0)/(Y1-Y0)*2*Math.PI-Math.PI/2;return[(400+r*Math.cos(a)).toFixed(1),(400+r*Math.sin(a)).toFixed(1)]};
+function arc(a,b,r1,r2){const big=(b-a)/(Y1-Y0)>.5?1:0;return `M${pt(a,r2)}A${r2} ${r2} 0 ${big} 1 ${pt(b,r2)}L${pt(b,r1)}A${r1} ${r1} 0 ${big} 0 ${pt(a,r1)}Z`}
+function wheel(){
+ let g="";
+ for(let m=0;m<12;m++){const a=Date.UTC(2027,m,1)/DAY,b=Date.UTC(2027,m+1,1)/DAY;
+  g+=`<path d="${arc(a,b,285,325)}" fill="${m%2?"#fdf3bd":"#f9e98f"}" stroke="#fff"/><text x="${pt((a+b)/2,305)[0]}" y="${pt((a+b)/2,305)[1]}" text-anchor="middle" dominant-baseline="middle" font-size="14" pointer-events="none">${fmt(a,{month:"short"})}</text>`}
+ for(let i=0;i<NEWS.length-1;i++){const a=Math.max(NEWS[i],Y0),b=Math.min(NEWS[i+1],Y1);if(b<=a)continue;
+  g+=`<path d="${arc(a,b,225,283)}" fill="${i%2?"#dcdce2":"#c6c6d0"}" stroke="#fff"/>`;
+  if(i)g+=`<text x="${pt((a+b)/2,238)[0]}" y="${pt((a+b)/2,238)[1]}" text-anchor="middle" dominant-baseline="middle" font-size="12" pointer-events="none">${i}</text>`}
+ EV.filter(e=>(e.k==="full"||e.k==="new")&&e.d>=Y0&&e.d<Y1).forEach(e=>{const [x,y]=pt(e.d+.5,264);g+=`<circle cx="${x}" cy="${y}" r="7" fill="${e.k==="full"?"#fffdf2":"#4b4a5a"}" stroke="#4b4a5a" pointer-events="none"/>`});
+ const col={men:"#b9d6f5",fol:"#c6e8bf",ovu:"#f9c6da",lut:"#d9c7f2"};
+ g+=`<circle cx="400" cy="400" r="194" fill="none" stroke="#fff" stroke-width="58"/>`;
+ for(let d=Y0;d<Y1;d++){const p=phase(d);g+=`<path d="${arc(d,d+1,165,223)}" fill="${p?col[p.k]:"#efeef3"}" fill-opacity="${p?.pred?.65:1}"/>`}
+ for(let d=Y0;d<Y1;d++)g+=`<path data-d="${d}" d="${arc(d,d+1,165,325)}" fill="transparent"${d===sel?' stroke="#25232e" stroke-width="1.5"':""}><title>${short(d)}</title></path>`;
+ events().forEach(e=>{const d=num(e.date);if(d<Y0||d>=Y1)return;const pg=e.type==="pagan",[x,y]=pt(d+.5,pg?337:330);
+  g+=pg?`<text fill="currentColor" x="${x}" y="${y}" font-size="18" text-anchor="middle" dominant-baseline="middle">✶</text><text x="${pt(d+.5,358)[0]}" y="${pt(d+.5,358)[1]}" font-size="12" text-anchor="middle" fill="currentColor">${esc(e.title.slice(0,14))}</text>`:`<circle cx="${x}" cy="${y}" r="3" fill="currentColor"/>`});
+ const t=today();if(t>=Y0&&t<Y1)g+=`<line x1="${pt(t+.5,150)[0]}" y1="${pt(t+.5,150)[1]}" x2="${pt(t+.5,325)[0]}" y2="${pt(t+.5,325)[1]}" stroke="#25232e" stroke-width="2" pointer-events="none"/>`;
+ const p=phase(sel),c=moonCycle(sel),card=get("moon_"+iso(c.a)).card;
+ g+=`<g text-anchor="middle" font-size="15" fill="currentColor"><text x="400" y="365" font-size="28" font-family="Fraunces,Georgia,serif">${short(sel)}</text><text x="400" y="395">${moonAt(sel).name}</text><text x="400" y="420">${p?PH[p.k]+" · "+L("day ","Tag ")+p.day:L("No cycle logged","Kein Zyklus")}</text><text x="400" y="445">${c.i?L("Moon ","Mond ")+c.i:""}${card?": "+esc(card.slice(0,20)):""}</text></g>`;
+ return `<div class="wheelwrap"><div><svg viewBox="0 0 800 800" role="img" aria-label="${L("Year wheel of 2027","Jahresrad 2027")}">${g}</svg><p class="mute">${L("Outer ring: months. Grey: the 13 moons, with new and full moons. Inner: your cycle. ✶ marks pagan dates. Click any day.","Außen: die Monate. Grau: die 13 Monde mit Neu- und Vollmond. Innen: dein Zyklus. ✶ markiert heidnische Feiertage. Klicke auf einen Tag.")}</p></div><div class="side">${dayBox()}</div></div>`;
+}
+
+let jday=today();
+function journal(){
+ model();
+ const id="j_"+iso(jday),p=phase(jday),c=moonCycle(jday);
+ const past=[...docs].filter(([k,v])=>k.startsWith("j_")&&v.text?.trim()).sort((a,b)=>b[0].localeCompare(a[0]));
+ return `<div class="journal side"><section class="box" data-moon="${id}"><div class="row"><button data-jstep="-1" aria-label="${L("Previous day","Vorheriger Tag")}">←</button><button data-jstep="1" aria-label="${L("Next day","Nächster Tag")}">→</button><input type="date" id="j-date" aria-label="${L("Date","Datum")}" value="${iso(jday)}" style="width:auto"></div>
+ <h2>${fmt(jday,{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</h2>
+ <div class="row mute">${moonSvg(jday,16)}<span>${moonAt(jday).name}${p?` · ${PH[p.k]}, ${L("cycle day","Zyklustag")} ${p.day}`:""}${c.i&&moonAt(jday).name?` · ${L("Moon","Mond")} ${c.i}`:""}</span></div>
+ <textarea id="j-text" data-k="text" aria-label="${L("Journal entry","Tagebucheintrag")}" placeholder="${L("How was today?","Wie war dein Tag?")}">${esc(get(id).text)}</textarea>
+ <div class="mute">${L("Saves automatically as you write.","Wird beim Schreiben automatisch gespeichert.")}</div></section>
+ ${past.length?`<section class="box"><h3>${L("Past entries","Frühere Einträge")}</h3>${past.map(([k,v])=>`<button class="jlist" data-jday="${num(k.slice(2))}"><b>${short(num(k.slice(2)))} ${k.slice(2,6)}</b> · ${esc(v.text.slice(0,90))}</button>`).join("")}</section>`:""}</div>`;
+}
+
+function render(){
+ if(!ready)return;
+ model();
+ $("#tabs").innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${n}</button>`).join("")+`<button data-lang>${L("Deutsch","English")}</button>`+BGS.map(([k,c,en,de])=>`<button class="swatch" data-bg="${k}" style="background:${c}" aria-pressed="${BG===k}" title="${L(en,de)}" aria-label="${L("Background","Hintergrund")}: ${L(en,de)}"></button>`).join("");
+ $("#x-saved").textContent=L("Your entries are saved in this browser on this device.","Deine Einträge werden in diesem Browser auf diesem Gerät gespeichert.");$("#backup").textContent=L("Download backup","Sicherung herunterladen");$("#x-restore").textContent=L("Restore a backup","Sicherung wiederherstellen");
+ $("#h1").textContent=L("2027, in three layers","2027 in drei Ebenen");document.documentElement.lang=LANG;
+ const f=document.activeElement,keep=f&&f.id&&$("#main").contains(f)&&/INPUT|TEXTAREA|SELECT/.test(f.tagName)?{id:f.id,v:f.value,s:f.selectionStart,moon:f.closest("[data-moon]")?.dataset.moon}:null;
+ const draft=[...document.querySelectorAll("#evform input,#evform select,#t-name,#t-color,#b-name,#b-color")].map(x=>[x.id,x.value]),open=$("#hist")?.open,openT=$("#types")?.open,openB=$("#btypes")?.open,sc=$(".five")?.scrollLeft;
+ const order=mode==="moon"?[moonBox,dayBox,cycleBox]:mode==="cyc"?[cycleBox,dayBox,moonBox]:[dayBox,moonBox,cycleBox];
+ const formKey=sel+"|"+editing,sameForm=$("#main").dataset.form===formKey;
+ $("#main").innerHTML=tab==="year"?`<div class="year"><div>${calendar()}</div><aside class="side">${order.filter(x=>NOTES||x!==moonBox).map(x=>x()).join("")}</aside></div>`:tab==="five"?five():tab==="journal"?journal():wheel();
+ $("#main").dataset.form=formKey;
+ if(sameForm)draft.forEach(([id,v])=>{const x=document.getElementById(id);if(x)x.value=v});
+ if(open&&$("#hist"))$("#hist").open=true;
+ if(openT&&$("#types"))$("#types").open=true;
+ if(openB&&$("#btypes"))$("#btypes").open=true;
+ if(sc&&$(".five"))$(".five").scrollLeft=sc;
+ if(keep){const x=document.getElementById(keep.id);if(x&&(!keep.moon||x.closest("[data-moon]")?.dataset.moon===keep.moon)){x.value=keep.v;x.focus({preventScroll:true});try{x.setSelectionRange(keep.s,keep.s)}catch(e){}}}
+}
+
+/* events */
+const timers={};
+function flushNotes(){Object.keys(timers).forEach(k=>{clearTimeout(timers[k].t);const f=timers[k].f;delete timers[k];f()})}
+document.addEventListener("input",e=>{
+ const el=e.target,box=el.closest("[data-moon]");
+ if(box&&el.dataset.k){const id=box.dataset.moon,k=el.dataset.k;docs.set(id,{...get(id),[k]:el.value});
+  clearTimeout(timers[id]?.t);const f=()=>{delete timers[id];save(id,get(id))};timers[id]={f,t:setTimeout(f,700)};pending.set("typing_"+id,1)}
+});
+document.addEventListener("focusout",flushNotes);
+document.addEventListener("visibilitychange",flushNotes);
+window.addEventListener("pagehide",flushNotes);
+document.addEventListener("change",async e=>{
+ const el=e.target;
+ if(el.dataset.bname!==undefined){const v=el.value.trim();if(v)editType(el.dataset.bname,{name:v});setTimeout(render);return}
+ if(el.dataset.bcolor!==undefined){editType(el.dataset.bcolor,{color:el.value});setTimeout(render);return}
+ if(el.id==="j-date"){if(el.value){flushNotes();jday=num(el.value);el.blur();render()}return}
+ if(el.id==="notes-on"){flushNotes();NOTES=el.checked;try{localStorage.setItem("notes",NOTES?"on":"off")}catch(e){}render();return}
+ if(el.dataset.s){const v=Math.round(+el.value);if(v>=+el.min&&v<=+el.max){save("settings",{...settings(),[el.dataset.s]:v});render()}}
+ if(el.id==="m-photo"&&el.files[0]){
+  const id=el.closest("[data-moon]").dataset.moon;
+  try{photoMsg=L("Uploading…","Wird hochgeladen…");const img=await createImageBitmap(el.files[0]);el.blur();render();
+   const k=Math.min(1,600/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+   const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.85)),up=await assets.upload(blob),old=get(id).photo;
+   save(id,{...get(id),photo:up.id});if(old)assets.delete(old).catch(()=>{});photoMsg="";
+  }catch(x){photoMsg=L("The picture could not be uploaded. Try a JPG or PNG.","Das Bild konnte nicht hochgeladen werden. Versuche JPG oder PNG.")}
+  render();
+ }
+});
+document.addEventListener("submit",e=>{
+ e.preventDefault();if(e.target.id!=="evform")return;
+ const v=k=>$("#f-"+k).value.trim();if(!v("title")||!v("date"))return;
+ save(editing||"ev_"+uid(),{title:v("title"),type:v("type"),time:v("time"),date:v("date"),info:v("info")});
+ sel=Math.min(MAX,Math.max(MIN,num(v("date"))));editing=null;$("#main").dataset.form="";document.activeElement.blur();
+ $("#evform").reset();$("#main").innerHTML="";render();
+});
+document.addEventListener("click",e=>{
+ const slot=e.target.closest("[data-slot]");
+ if(slot&&armed==null&&selBlk){const [d,s]=slot.dataset.slot.split("|").map(Number);place("b:"+selBlk.d+"|"+selBlk.id,d,s);return}
+ if(slot&&armed!=null){const [d,s]=slot.dataset.slot.split("|").map(Number);place("p:"+armed,d,s);return}
+ const p=e.target.closest("path[data-d]");if(p){sel=+p.dataset.d;editing=null;render();return}
+ const b=e.target.closest("button");if(!b)return;const D=b.dataset;
+ flushNotes();
+ if(D.jstep||D.jday){jday=D.jday?+D.jday:jday+ +D.jstep;document.activeElement.blur()}
+ else if(D.bg){BG=D.bg;try{localStorage.setItem("bg",BG)}catch(e){}paint()}
+ else if("lang"in D){LANG=LANG==="de"?"en":"de";try{localStorage.setItem("lang",LANG)}catch(e){}QNAME=QNAME_L[LANG];PH=PH_L[LANG];TABS=TABS_L[LANG];TYPES=TYPES_L[LANG];say("")}
+ else if(D.tab){tab=D.tab;editing=null;selBlk=null;armed=null;photoMsg=""}
+ else if(D.mode)mode=D.mode;
+ else if(D.nav){const r=range();sel=Math.min(MAX,Math.max(MIN,+D.nav<0?r.a-1:r.b+1));editing=null;photoMsg=""}
+ else if(D.day){sel=+D.day;editing=null;photoMsg=""}
+ else if(D.mark){addMark(D.mark);return}
+ else if("badd"in D){const name=$("#b-name").value.trim();if(!name){$("#b-name").focus();return}
+  save("btypes",{list:[...btypes(),{id:"b_"+uid(),name,color:$("#b-color").value}]});$("#b-name").value=""}
+ else if(D.bdel!==undefined){editType(D.bdel,{gone:true});if(armed===D.bdel)armed=null}
+ else if("addtype"in D){const name=$("#t-name").value.trim();if(!name){$("#t-name").focus();return}
+  const id="t_"+uid();save("types",{list:[...custom(),{id,name,color:$("#t-color").value}]});$("#t-name").value="";render();$("#f-type").value=id;return}
+ else if(D.rmtype)save("types",{list:custom().filter(t=>t.id!==D.rmtype)});
+ else if(D.unmark){const [t,d]=D.unmark.split("|");save("marks",{list:marks().filter(x=>!(x.t===t&&x.d===d))})}
+ else if(D.edit)editing=D.edit;
+ else if(D.del){save(D.del,null);if(editing===D.del)editing=null}
+ else if(D.pal!=null)armed=armed===D.pal?null:D.pal;
+ else if(D.blk){const [d,id]=D.blk.split("|");selBlk={d:+d,id};armed=null}
+ else if(D.ev){const v=get(D.ev);sel=num(v.date);editing=D.ev;tab="year"}
+ else if(D.len){saveBlocks(selBlk.d,blocks(selBlk.d).map(x=>x.id===selBlk.id?{...x,n:Math.max(1,Math.min(36-x.s,x.n+ +D.len))}:x))}
+ else if("rm"in D){saveBlocks(selBlk.d,blocks(selBlk.d).filter(x=>x.id!==selBlk.id));selBlk=null}
+ else if("done"in D)selBlk=null;
+ else return;
+ render();
+});
+document.addEventListener("dragstart",e=>{const t=e.target.closest?.("[data-pal],[data-blk]");if(!t)return;e.dataTransfer.setData("text/plain",t.dataset.pal!=null?"p:"+t.dataset.pal:"b:"+t.dataset.blk)});
+const under=e=>{const col=e.target.closest?.("[data-col]");if(!col)return null;const s=Math.max(0,Math.min(35,Math.floor((e.clientY-col.getBoundingClientRect().top)/22)));return{col,d:+col.dataset.col,s}};
+const unmark=()=>document.querySelectorAll(".slot.over").forEach(x=>x.classList.remove("over"));
+document.addEventListener("dragover",e=>{const u=under(e);if(!u)return;e.preventDefault();unmark();u.col.children[u.s].classList.add("over")});
+document.addEventListener("dragend",unmark);
+document.addEventListener("drop",e=>{const u=under(e);if(!u)return;e.preventDefault();unmark();const w=e.dataTransfer.getData("text/plain");if(/^[pb]:/.test(w))place(w,u.d,u.s)});
+
+/* backup */
+$("#backup").addEventListener("click",()=>{flushNotes();const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify([...docs])],{type:"application/json"}));a.download="planner backup "+iso(today())+".json";a.click()});
+$("#restore").addEventListener("change",async e=>{try{const next=new Map(JSON.parse(await e.target.files[0].text()));docs=next;localStorage.setItem("tm",JSON.stringify([...docs]));say(L("Backup restored.","Sicherung wiederhergestellt."));render()}catch(x){say(L("That file could not be restored. Choose a backup downloaded from this planner.","Diese Datei konnte nicht wiederhergestellt werden. Wähle eine Sicherung aus diesem Planer."))}e.target.value=""});
+
+if("serviceWorker"in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+navigator.storage?.persist?.().catch(()=>{});
+
+/* start */
+(async()=>{
+ const use=async n=>{try{return await window.claude?.use(n)??null}catch(e){return null}};
+ const [d,user,a]=await Promise.all([use("db"),use("user"),use("assets")]);
+ const id=user?await user.id().catch(()=>null):null;
+ assets=a;
+ if(d&&id){
+  col=d.collection("data/users/"+id);
+  const slow=setTimeout(()=>say(L("Your saved entries have not loaded yet. Waiting for the connection…","Deine Einträge sind noch nicht geladen. Warte auf die Verbindung…")),10000);
+  jcol=d.collection("data/users/"+id+"/journal/entries");
+  // each listener replaces only its own keys and keeps anything still being saved
+  const merge=(q,mine)=>{
+   const next=new Map([...docs].filter(([k])=>!mine(k)));
+   q.docs.forEach(x=>next.set(x.id,x.data()));
+   for(const [k,n] of pending){const key=k.replace("typing_","");if(mine(key)&&(k.startsWith("typing_")?timers[key]:n>0)){docs.has(key)?next.set(key,docs.get(key)):next.delete(key)}}
+   docs=next;
+  };
+  const fail=()=>{clearTimeout(slow);say(L("Your saved entries could not be loaded. Reload the page to try again.","Deine Einträge konnten nicht geladen werden. Lade die Seite neu."))};
+  const got=[false,false];
+  [[col,k=>!k.startsWith("j_")],[jcol,k=>k.startsWith("j_")]].forEach(([c,mine],i)=>c.limit(1000).onSnapshot(q=>{
+   if(!got[i]&&q.metadata.fromCache&&q.empty)return;
+   got[i]=true;merge(q,mine);
+   if(got[0]&&got[1]){ready=true;if(!q.metadata.fromCache){clearTimeout(slow);say("")}render()}
+  },fail));
+ }else{
+  try{docs=new Map(JSON.parse(localStorage.getItem("tm"))||[])}catch(e){}
+  assets={upload:b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r({id:f.result});f.readAsDataURL(b)}),delete:async()=>{}};
+  ready=true;say("");render();
+ }
+})();
+</script>
+
+</body></html>
